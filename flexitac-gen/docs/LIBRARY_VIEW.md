@@ -3006,6 +3006,55 @@ polyimide tape over the fingertip and the silkscreen; the extender boards
 and stubs of the flat cables, the second finger and the gripper are the
 showcase's scene's.
 
+## The touch panel (2026-11-26)
+
+The user's request of 2026-11-26: "在robo三维旋转图下方有一片区域是空白的，这片区域你其实可以做一个robot
+finger的正视图，然后显示你可以用鼠标来touch,同时并排放置heatmap图，注意用virus（viridis）我们一直以来都是用的这个；
+注意对称，左侧都是visualization,右侧是各种参数；这个增加的visualization可以让人感知到sensor resolution不同之间的区别".
+
+- Where: a sensor's page (not the showcase's: it has no fit), under the 3D view's frame, in a
+  frame of its own (`.lib-touch`): two square panes side by side, the finger's front view and
+  the heatmap, light boxes as the picture's in both schemes.  The page's grid puts the
+  picture's frame and the panel in its left column and the facts in its right, the facts
+  spanning both rows (`.lib-detail-body.has-touch`).  Below 900 px (one column) the panel
+  comes after the facts, so Open in Gen by Surface stays in a phone's first screen.  None
+  with Save-Data, on the shots tool's page (`?probe=shoot`) or once its module failed to load;
+  the frame shown once drawn, taken away if its files do not load.
+- What it draws (`web/cad/library_touch.js`, canvas 2D, no three.js and no new file: the
+  sensor's fit, the part's STL and, for a gripper, its scene's `part_look`, else the rules'
+  `part_looks`, as the 3D view's):
+  - the view: the least-squares plane of the fit's chart corners, its axes the field's
+    (`field_x_uv`, `field_y_uv` on it, orthonormalised), seen from outside: tip up, tails
+    down, as Gen by Surface's flat view.  On every Library part x × y is the outward normal
+    and the plane is within 2.7 mm of the chart's corners (Trossen WidowX AI's bent face);
+  - the finger: every facet projected, both sides, in a depth buffer at 2 × 2 samples a pixel,
+    lit from the upper left; on it the boards' outlines (amber) clipped to the face, the
+    column electrodes and over them the row electrodes (copper), each taxel a crossing;
+  - the taxels: the matrix's field box, mask row i the field's row R − 1 − i, its spans
+    1-based columns, taxel (r, c) the box [(c − 1) px, (c − 1) px + w] × [r py, r py + h]
+    (checked on every fit), each mapped to the part through the chart (border.js
+    `uvToXyzNearest`) and projected;
+  - the frame: one per gripper, the union of all its pitches' fields as they lie in the view,
+    8 % of its larger side and the ball's radius round it, so a pitch changes only the
+    sensor, never the zoom or the place of the press.
+- The touch: a ball of radius ρ = 0.18 × the frame's narrower field side, within 3 to 8 mm,
+  pressed 0.25 ρ (a contact radius of 0.66 ρ) while the pointer, Space or Enter is down,
+  resting at 0.6 of that between presses, eased in 70 ms and out 140 ms.  At a point at
+  distance d from its axis and height z the indentation is max(0, z + √(ρ² − d²) − top +
+  depth), top the first contact (the paper's indentation oracle on a flat face); a taxel's
+  reading is the mean over 4 × 4 samples of its crossing and 0.3 mm of skin round it, 1 at
+  0.8 of the full press, to the power 0.6 below it (a piezoresistive taxel's light-touch
+  sensitivity), drawn in viridis (matplotlib's eleven stops), the cells 14 % of the pitch
+  apart, the finger's coverage faint under them and the true contact as a white ring.  The
+  press is kept per gripper: its other pitches show the same press.  A drag moves it, the
+  arrow keys move it by 1 mm (Shift: 5 mm); a mouse's hover shows a dashed ring where it
+  would land.
+- The hint: the 3D view's hand, tapping, over "Press to touch", at the bottom of the front
+  view, faded out at the first press on a gripper's page; its label only on a pane 200 px
+  wide or more; still under reduced motion.
+- Cost: the first draw of a gripper 30 to 125 ms in headless Chromium's software canvas
+  (Trossen WidowX AI's 72 k facets the most), a press's frame a few ms.
+
 ## The page's reads (checks only)
 
 With `?probe` in the address, `library.js` keeps `<pre id="libViewState"
@@ -3018,7 +3067,11 @@ names, part: the part's look or null, smooth_deg, part_points: how many
 points the part's corners share at that angle}`).  With
 `?probe=shoot` the view also leaves the drawing where the figure frames it
 (the shots tool moves the picture to the middle, by whole pixels) and the
-stage measures its numbers.  A visitor's page does neither.
+stage measures its numbers.  A visitor's page does neither.  Since 2026-11-26 also
+`<pre id="libTouchState" hidden>`, the touch panel's `{id, taxels, probe,
+depth, rho, lit, peak, used}` after each of its drawings: `probe` the press
+in the view (mm), `depth` the press now (mm), `lit` how many taxels read
+more than 0.05 and `peak` the highest reading.
 
 ## Staleness
 

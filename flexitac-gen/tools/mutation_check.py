@@ -874,7 +874,7 @@ TESTS_AND_DOCS = (
     m("T/doc-ci", "L13/M12", "README: CI described on Python versions the workflow does not run",
       ("README.md", "runs the suite on Python 3.9 and 3.12", "runs the suite on Python 3.8 and 3.12")),
     m("T/doc-test-count", "M12", "handoff: a stale test count",
-      ("claude/APP_HANDOFF.md", " tests in 54 modules", "0 tests in 54 modules")),
+      ("claude/APP_HANDOFF.md", " tests in 55 modules", "0 tests in 55 modules")),
     m("T/doc-mutation-summary", "M12", "handoff: a mutation summary that the catalogue does not give",
       ("claude/APP_HANDOFF.md", "3 equivalent (`E/F1-inputs`,", "4 equivalent (`E/F1-inputs`,")),
     m("F/stale-banner", "M4", "browser: the 'Form changed' banner is never shown",
@@ -3269,9 +3269,12 @@ MUTANTS += LIBRARY_WINDOW
 # hidden at the visitor's first use of the view on its page.
 LIBRARY_DRAG = (
     m("S/library-drag-blocks", "2026-11-15 drag hint", "library.css: the drag hint takes the pointer (a drag begun on it does not turn the view)",
-      ("web/library.css", "  margin:0 auto; pointer-events:none; opacity:0;", "  margin:0 auto; opacity:0;"), killers=("test_library.",)),
+      # (The drag hint's rule by its own size: the touch panel's hint, 2026-11-26, starts with the same line.)
+      ("web/library.css", "  margin:0 auto; pointer-events:none; opacity:0; transition:opacity .2s ease; --lib-hint:clamp(28px,",
+       "  margin:0 auto; opacity:0; transition:opacity .2s ease; --lib-hint:clamp(28px,"), killers=("test_library.",)),
     m("S/library-drag-over-picture", "2026-11-15 drag hint", "library.css: the drag hint shown before the view is drawn (over the picture, or a placeholder)",
-      ("web/library.css", "  margin:0 auto; pointer-events:none; opacity:0;", "  margin:0 auto; pointer-events:none; opacity:1;"), killers=("test_library.",)),
+      ("web/library.css", "  margin:0 auto; pointer-events:none; opacity:0; transition:opacity .2s ease; --lib-hint:clamp(28px,",
+       "  margin:0 auto; pointer-events:none; opacity:1; transition:opacity .2s ease; --lib-hint:clamp(28px,"), killers=("test_library.",)),
     m("S/library-drag-stays", "2026-11-15 drag hint", "library.js: a mouse's press on the view no longer hides the drag hint (only a turning key does)",
       (LIBRARY_JS, '      live.host.addEventListener("pointerdown", event => {\n        if (event.pointerType !== "touch" && event.button === 0) used();\n      });\n', ""),
       killers=("test_library.",)),

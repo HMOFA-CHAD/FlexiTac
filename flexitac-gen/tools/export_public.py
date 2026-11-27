@@ -51,6 +51,9 @@ PUBLIC = (
     # The FlexiTac hardware's own files the site serves (2026-11-17: the pad's Gerber ZIPs, the reading boards' bundles):
     # their pins and --check, which the site build runs (standard library only).
     "tools/flexitac_downloads.py",
+    # Each Library sensor's simulation config (2026-11-26, web/library/sim/, surface/simulation.py): its writer and
+    # --check (the engine only), which tests/test_simulation_config.py imports.
+    "tools/library_sim.py",
 )
 
 

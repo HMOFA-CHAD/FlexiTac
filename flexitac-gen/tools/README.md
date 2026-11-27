@@ -4,6 +4,7 @@ None of these is part of the unittest suite, and none writes into the
 project but `library_write.py` (the Library's data, `web/library/`),
 `library_split.py` (the grippers' bodies by material, their scenes' looks
 and their rows of `web/library/NOTICE.md`),
+`library_sim.py` (each sensor's simulation config, `web/library/sim/`),
 `browser/library_shots.py` (the Library's pictures, `web/library/shots/`,
 each sensor's art, `web/library/art/`, and with `--showcase` the
 showcase's pictures, `web/library/showcase/`, and `showcase.json`'s
@@ -400,5 +401,15 @@ shapes and scene, `web/vendor/ufactory-g1/` and `web/library/`).
   `tests/test_showcase.py` checks the file, the reader, the boards, the art
   and the placed record ([docs/LIBRARY_VIEW.md](../docs/LIBRARY_VIEW.md),
   "A placed sensor").
+- `library_sim.py`: writes each Library sensor's simulation config,
+  `web/library/sim/<id>.json` (2026-11-26; `surface/simulation.py`,
+  `rss-flexitac-sensor/v1`, what RoboSimStudio loads as
+  `rss.flexitac(sensor="<file>")`): it sends the sensor's fit request
+  through `surface.api.fit`, checks the build id is the Library's, maps it
+  onto the part and writes the map's simulation document under the
+  sensor's id.  `--check` writes nothing and fails on a file that is
+  missing or differs; `--only ID,ID` limits it.
+  `tests/test_simulation_config.py` checks a sample of the files against
+  it.  Standard library only, public.
 - `browser/`: Playwright checks of the browser UI (their own virtual
   environment; see `browser/README.md`).

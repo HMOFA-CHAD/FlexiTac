@@ -572,6 +572,34 @@ narrower than 0.1016 mm (accepted down to 0.1 mm before) are now rejected.
   no saved builds; the HTTP server has no authentication and is meant for
   the local machine.
 
+## Use a sensor in simulation
+
+Any sensor designed here can go into a simulator as it is, as its **simulation config**: a JSON file (`rss-flexitac-sensor/v1`, [surface/simulation.py](surface/simulation.py)) holding, in the part's millimetres:
+- the taxel grid on the part;
+- the columns each row keeps (the mask);
+- the face's outline;
+- the part mesh's SHA-256.
+
+RoboSimStudio loads it onto the robot hand whose finger is that part, and finds that hand by the mesh's SHA-256. Where to get it:
+
+- **Gen by Surface:** *Simulation config JSON*, among a mapped build's downloads (`<build>-sim.json`).
+- **The Library:** each sensor's page links its *Simulation config (JSON)*, `static/library/sim/<id>.json`. `tools/library_sim.py` writes them from each sensor's fit; `--check` verifies them.
+- **The CLI:** `cli.py surface fit ... --out DIR` writes `<build>.sim.json` beside the Gerbers.
+- **Python:** `surface.api.map_placement` returns it as the reply's `simulation`.
+
+In RoboSimStudio, `sensor=` takes one of these, and leaving it out keeps the hand's default:
+
+```text
+rss.flexitac()                                                  # the hand's default: its finger's 2 mm Library sensor
+rss.flexitac(sensor="seeed-rebot-1mm")                          # a Library sensor RoboSimStudio ships, by id
+rss.flexitac(sensor="seeed-rebot-1mm.sim.json")                 # a file saved here: a simulation config, a taxel map or a fit
+rss.flexitac(sensor={"part": "seeed-rebot", "pitch_mm": 1.2})   # fitted on the spot with this checkout's code
+```
+
+- **What each form needs.** An id or a file needs nothing more. The dict needs this checkout at `FLEXITAC_GEN_ROOT`.
+- **Hands that take them.** RoboSimStudio carries the Library's Franka Hand, Robotiq 2F-85, I2RT YAM, Seeed reBot DevArm, AgileX Piper, xArm Gripper and WidowX 250 fingers, and the UMI Fin Ray.
+- **Flat sensors only.** The simulator lays the film flat. A sensor whose taxels miss a flat grid by more than 1 mm (the file's `flat_within_mm`) is refused, for example the HandUMI tips and the Dex3-1's dome.
+
 ## Tests and checks
 
 ```bash

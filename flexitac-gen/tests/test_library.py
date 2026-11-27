@@ -265,7 +265,9 @@ OWN_FILE = re.compile(r"^(NOTICE\.md|parts\.json|entries\.json|fits/[a-z0-9.-]+\
                       # Since the looks of 2026-11-12: a plain shape tools/library_split.py drew where a model lacks a component.
                       r"|bodies/[a-z0-9-]+/drawn-[a-z0-9-]+\.stl"
                       # The showcase's page (2026-11-12): its document and its three pictures.
-                      r"|showcase\.json|showcase/flexitac-g1\.(exploded|assembled|card)\.webp)$")
+                      r"|showcase\.json|showcase/flexitac-g1\.(exploded|assembled|card)\.webp"
+                      # Each sensor's simulation config (2026-11-26, tools/library_sim.py, surface/simulation.py).
+                      r"|sim/[a-z0-9.-]+\.json)$")
 # The pictures' budgets (2026-11-05): the whole set (126 files of 42 sensors; 174 of 58 since 2026-11-16; set once for
 # the merged set on 2026-11-17, 318 of 106 and the showcase's three, 8.84 MB, 4 % to spare (9.2 MB); lowered the same
 # day when the two hands were removed, 294 of 98 and the showcase's three, 8.23 MB, 4 % to spare (8.55 MB); raised on
@@ -5480,11 +5482,14 @@ class PageTests(unittest.TestCase):
         # 动画"): the 3D view's drag hint (.lib-drag) sways (its one @keyframes, on the drawn view only) and fades in and
         # out (opacity alone), and under reduced motion neither (its every transition and animation off there).  No other
         # transition or animation, no scroll behaviour or will-change.  Its one container query (its label by the view's
-        # height, the review of 2026-11-15) the sheet's only one.
+        # height, the review of 2026-11-15) the sheet's only one.  Since the user's request of 2026-11-26 the touch panel's
+        # press hint (.lib-tap: "显示你可以用鼠标来touch") the second: the same hand tapping (lib-tap-press, its ring
+        # lib-tap-ring) on the drawn panel only, faded out at the first press, all of it off under reduced motion; its
+        # label by the pane's width, the second container query.
         rules, at_rules = parse_css(self.style)
         self.assertEqual({at.split()[0] for at in at_rules} - {"@media", "@keyframes", "@container"}, set(), "no @import, @font-face, @supports or @layer")
-        self.assertEqual([at for at in at_rules if at.startswith("@keyframes")], ["@keyframes lib-drag-sway"])
-        self.assertEqual([at for at in at_rules if at.startswith("@container")], ["@container lib-live (max-height:269px)"])
+        self.assertEqual([at for at in at_rules if at.startswith("@keyframes")], ["@keyframes lib-drag-sway", "@keyframes lib-tap-press", "@keyframes lib-tap-ring"])
+        self.assertEqual([at for at in at_rules if at.startswith("@container")], ["@container lib-live (max-height:269px)", "@container lib-touch (max-width:199px)"])
         declarations = [(selector, name, value, rule.conditions) for rule in rules for name, value, _ in rule.declarations for selector in rule.selectors]
         self.assertTrue(declarations)
         moving = [(selector, name, value, conditions) for selector, name, value, conditions in declarations
@@ -5494,9 +5499,20 @@ class PageTests(unittest.TestCase):
             (".lib-drag", "transition", "opacity .2s ease"),
             (".lib-live.is-used .lib-drag", "transition", "opacity .5s ease .5s"),
             (".lib-stage.is-live .lib-drag", "animation", "lib-drag-sway 5s ease-in-out infinite"),
-            (".lib-stage.is-live .lib-drag.is-gone", "animation", "none")])
+            (".lib-stage.is-live .lib-drag.is-gone", "animation", "none"),
+            (".lib-tap", "transition", "opacity .2s ease"),
+            (".lib-tap.is-used", "transition", "opacity .4s ease .3s"),
+            (".lib-tap.is-used .lib-drag-crease", "animation", "none"),
+            (".lib-tap.is-used .lib-drag-hand", "animation", "none"),
+            (".lib-tap.is-used .lib-tap-ring", "animation", "none"),
+            (".lib-touch.is-drawn .lib-tap .lib-drag-crease", "animation", "lib-tap-press 2.4s ease-in-out infinite"),
+            (".lib-touch.is-drawn .lib-tap .lib-drag-hand", "animation", "lib-tap-press 2.4s ease-in-out infinite"),
+            (".lib-touch.is-drawn .lib-tap-ring", "animation", "lib-tap-ring 2.4s ease-out infinite")])
         self.assertEqual(sorted((selector, name, value) for selector, name, value, conditions in moving if conditions == reduced), [
-            (".lib-drag", "transition", "none"), (".lib-live.is-used .lib-drag", "transition", "none"), (".lib-stage.is-live .lib-drag", "animation", "none")])
+            (".lib-drag", "transition", "none"), (".lib-live.is-used .lib-drag", "transition", "none"), (".lib-stage.is-live .lib-drag", "animation", "none"),
+            (".lib-tap", "transition", "none"), (".lib-tap.is-used", "transition", "none"),
+            (".lib-touch.is-drawn .lib-tap .lib-drag-crease", "animation", "none"), (".lib-touch.is-drawn .lib-tap .lib-drag-hand", "animation", "none"),
+            (".lib-touch.is-drawn .lib-tap-ring", "animation", "none")])
         # The sway as Sketchfab's: side to side and back, 30 px at most (in proportion to the hint, the view's: library.css).
         self.assertIn("@keyframes lib-drag-sway { 0%, 100% { transform:translateX(calc(-1 * var(--lib-sway))); } 50% { transform:translateX(var(--lib-sway)); } }",
                       self.style)
@@ -5512,7 +5528,7 @@ class PageTests(unittest.TestCase):
                                     f"the action blue only on Open in Gen by Surface and Design your own: {selector}")
         self.assertTrue([selector for selector, name, value, _ in declarations if "var(--accent)" in value and ".lib-open" in selector])
         self.assertTrue([selector for selector, name, value, _ in declarations if "var(--accent)" in value and ".lib-design" in selector])
-        self.assertEqual(self.style.count("@keyframes"), 1)
+        self.assertEqual(self.style.count("@keyframes"), 3)
         # Nothing scrolls sideways since the review of 2026-11-16 (the UMI shelf a grid, as the grippers').
         self.assertNotIn("scroll-snap", self.style)
         self.assertNotIn("overflow-x:auto", self.style)
@@ -5524,13 +5540,15 @@ class PageTests(unittest.TestCase):
         # 900 px, 16:10.  Its drawing or image contained and centred, never hidden.
         rules, _ = parse_css(self.style)
         aspects = [(selector, value, rule.conditions) for rule in rules for selector in rule.selectors
-                   for name, value, _ in rule.declarations if name == "aspect-ratio" and selector != ".lib-drag svg"]
+                   for name, value, _ in rule.declarations if name == "aspect-ratio" and selector not in (".lib-drag svg", ".lib-tap svg")]
         # (The drag hint's drawing keeps its viewBox's 84:44: test_the_3d_view_is_a_named_group_over_the_picture.)
         # Since 2026-11-12 the showcase's two boxes are 4:5 (its large card's, and its own page's at every width): the
         # gripper stands upright, and at 16:10 four fifths of its picture were empty; its page has no Open to keep in a
         # phone's first screen, so its box is not squashed there.
+        # Since 2026-11-26 the touch panel's two panes (the finger's front view and the heatmap) square, side by side.
         self.assertEqual(aspects, [(".lib-shot", "16 / 10", ()), (".lib-shot-detail", "3 / 1", ("@media (max-width:899px)",)),
-                                   (".lib-shot-showcase", "4 / 5", ()), (".lib-detail-showcase .lib-shot-detail", "4 / 5", ())])
+                                   (".lib-shot-showcase", "4 / 5", ()), (".lib-detail-showcase .lib-shot-detail", "4 / 5", ()),
+                                   (".lib-touch-pane", "1", ())])
         fitted = {name: value for rule in rules if ".lib-shot > img" in rule.selectors and not rule.conditions for name, value, _ in rule.declarations}
         self.assertEqual((fitted.get("object-fit"), fitted.get("width"), fitted.get("height")), ("contain", "100%", "100%"))
         # No rule hides a picture, moves its image off the centre or sets a box's height past its aspect.
@@ -5615,10 +5633,16 @@ class PageTests(unittest.TestCase):
     def test_a_sensors_page_turns_in_3d_and_only_there(self) -> None:
         # The user's request of 2026-11-05 (lib 点进去具体的每个夹爪的时候, 那个图也做成可以三维旋转的; docs/LIBRARY_VIEW.md): a
         # sensor's page draws its 3D view over its picture where its variant names one ("view") and the visitor asked for
-        # no reduced data; three.js comes with ./cad/library_view.js, the one dynamic import, made on a sensor's page only
-        # (never as the page loads, never on the grid), once for the page.
+        # no reduced data; three.js comes with ./cad/library_view.js, the one dynamic import of three.js, made on a sensor's
+        # page only (never as the page loads, never on the grid), once for the page.  Since 2026-11-26 the touch panel's
+        # ./cad/library_touch.js (canvas 2D, no three.js) the second, from a sensor's page only too (touchPanel, from
+        # renderDetail), with the same reduced data rule.
         script = self.script
-        self.assertEqual(re.findall(r"\bimport\s*\(\s*([^)]*)\)", script), ['"./cad/library_view.js"'])
+        self.assertEqual(re.findall(r"\bimport\s*\(\s*([^)]*)\)", script), ['"./cad/library_view.js"', '"./cad/library_touch.js"'])
+        self.assertIn('if (!touch.load) touch.load = import("./cad/library_touch.js");', _inner(script, "touchPanel"))
+        self.assertIn("navigator.connection?.saveData", _inner(script, "touchPanel"))
+        self.assertIn("const panel = touchPanel(id);", _inner(script, "renderDetail"))
+        self.assertNotIn("touchPanel(", _inner(script, "renderShowcase"))
         self.assertIsNone(re.search(r"(?m)^\s*import\s", script), "a classic script: no static import")
         self.assertIn('if (!live.load) live.load = import("./cad/library_view.js");', _inner(script, "draw"))
         self.assertIn("load: null,", script[script.index("const live = {"):script.index("};", script.index("const live = {"))])

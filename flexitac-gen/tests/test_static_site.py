@@ -434,7 +434,9 @@ class PublicExportTests(unittest.TestCase):
                         "web/library/showcase/flexitac-g1.exploded.webp", "web/library/showcase/flexitac-g1.assembled.webp",
                         "web/library/showcase/flexitac-g1.card.webp", "web/library/bodies/flexitac-g1/drawn-shell-screw.stl",
                         "web/vendor/flexitac-v2/umi-finray.placed.json", "tools/library_split.py", "tools/browser/library_shots.py",
-                        "tools/browser/showcase_checks.py"):
+                        "tools/browser/showcase_checks.py",
+                        # Each sensor's simulation config (2026-11-26): the files go with web/, their writer is public.
+                        "web/library/sim/seeed-rebot-2mm.json", "tools/library_sim.py"):
             self.assertTrue(covered(shipped), shipped)
             self.assertTrue((ROOT / shipped).is_file(), shipped)
 

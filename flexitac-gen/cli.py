@@ -266,9 +266,12 @@ def _surface_export(header: dict[str, Any], data: bytes, result: dict[str, Any],
         documents = {
             "design": (f"{stem}.design.json", json.dumps(proposal["design"], indent=2, sort_keys=True)),
             "placement": (f"{stem}.placement.json", json.dumps(proposal["placement"], indent=2, sort_keys=True)),
-            "taxel_map": (f"{stem}.taxels.json", json.dumps({k: v for k, v in mapped.items() if k != "wrap_svg"}, indent=2)),
+            "taxel_map": (f"{stem}.taxels.json", json.dumps({k: v for k, v in mapped.items() if k not in ("wrap_svg", "simulation")}, indent=2)),
             "wrap_template": (f"{stem}.wrap.svg", mapped["wrap_svg"]),
         }
+        if "simulation" in mapped:
+            # For simulation (surface.simulation): RoboSimStudio loads it as rss.flexitac(sensor="<this file>").
+            documents["simulation"] = (f"{stem}.sim.json", json.dumps(mapped["simulation"], indent=2))
         for key, (filename, text) in documents.items():
             path = directory / filename
             path.write_text(text + "\n", encoding="utf-8")
