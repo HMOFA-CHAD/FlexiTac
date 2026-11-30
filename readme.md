@@ -1,27 +1,29 @@
-# FlexiTac: An Open-Source, Scalable Tactile Solution for Robotic Systems
+<h1 align="center">FlexiTac</h1>
 
-**Authors:**  
-Binghao Huang¹, Yunzhu Li¹  
-¹Columbia University
+<p align="center">
+  <b>An Open-Source, Scalable Tactile Solution for Robotic Systems</b><br>
+  <sub>Binghao Huang, Yunzhu Li · Columbia University</sub>
+</p>
 
-FlexiTac is an open-source, scalable tactile sensing platform designed to make touch sensing more accessible for robotics. It supports flexible sensor fabrication, real-time tactile readout, and integration into manipulation systems such as grippers, robot arms, and tactile skins. The broader FlexiTac project also includes hardware tutorials, simulation support, and system design examples for robotic applications. 
-Project website: https://flexitac.github.io/
+<p align="center">
+  <a href="https://flexitac.github.io/"><b>Website</b></a> ·
+  <a href="https://flexitac.github.io/doc/"><b>Docs</b></a> ·
+  <a href="https://flexitac.github.io/doc/get-started/"><b>Quickstart</b></a> ·
+  <a href="https://flexitac.github.io/flexitac-gen/"><b>FlexiTac-Gen</b></a> ·
+  <a href="https://arxiv.org/abs/2604.28156"><b>Paper</b></a>
+</p>
 
-Sensor generator: [FlexiTac-Gen](https://flexitac.github.io/flexitac-gen/) designs the two FPCs of a FlexiTac sensor for your own gripper, in the browser (source and documentation in [flexitac-gen/](flexitac-gen/)).
+![A FlexiTac setup: (a) the sensor on a UMI soft gripper finger, its two tails in FFC extenders and two flat cables to the 32 × 16 reading board with an Arduino Nano; (b) the sensor pad from above, with its 24 × 64 mm sensing area, gold fingers and stiffeners](image.png)
 
-![Alt text](image.png)
+## What's in this repo
 
+| Path | What it is |
+|---|---|
+| [`32_16_fast.ino`](32_16_fast.ino) | Arduino firmware for the reading board: scans the sensor and streams 16 × 32 frames over serial |
+| [`fast_32_16.py`](fast_32_16.py) | Python live heatmap of that stream |
+| [`flexitac-gen/`](flexitac-gen/) | Source of [FlexiTac-Gen](https://flexitac.github.io/flexitac-gen/), which designs a sensor's two FPCs for your own gripper, in the browser |
 
-## Overview
-
-This repository contains the hardware-side code and examples for reading FlexiTac tactile sensors, including:
-
-- Arduino firmware for tactile data acquisition
-- Python visualization for real-time tactile readout
-
-To build the tactile sensors, follow the instructions below:
-[[Hardware Assembly Tutorial]](https://docs.google.com/document/d/1bvz6AL7BUkhj4Dj7n9DFXTjnGIX4-ziN8-smiCKpVZU/edit?usp=sharing)
-.
+To read a sensor without cloning this repo, `pip install flexitac` ([Option 1](#option-1-quick-start) below). To build one, follow the [docs](https://flexitac.github.io/doc/get-started/) or the original [Hardware Assembly Tutorial](https://docs.google.com/document/d/1bvz6AL7BUkhj4Dj7n9DFXTjnGIX4-ziN8-smiCKpVZU/edit?usp=sharing).
 
 ## Hardware Description
 
